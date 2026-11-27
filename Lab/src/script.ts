@@ -1,21 +1,33 @@
-// Amogh Iyengar — Lab 4, Lab 7, Lab 8, Lab 9, Lab 10, Lab 11
+// Amogh Iyengar — Lab 4, Lab 7, Lab 8, Lab 9, Lab 10, Lab 11, Lab 12
 
-if (localStorage.getItem("theme") === "dark") {
-  document.body.classList.add("dark");
+type Theme = "light" | "dark";
+
+function getStoredTheme(): Theme {
+  return localStorage.getItem("theme") === "dark" ? "dark" : "light";
 }
 
-const zipInput = document.getElementById("zip") as HTMLInputElement;
-const zipMsg = document.getElementById("zip-msg") as HTMLSpanElement;
+function applyStoredTheme(): void {
+  if (getStoredTheme() === "dark") {
+    document.body.classList.add("dark");
+  }
+}
+
+applyStoredTheme();
+
+const zipInput = document.querySelector<HTMLInputElement>("#zip");
+const zipMsg = document.querySelector<HTMLSpanElement>("#zip-msg");
 const zipPattern: RegExp = /^\d{5}$/;
 
-zipInput.addEventListener("change", function () {
-  const isValidZip: boolean = zipPattern.test(zipInput.value);
-  console.log(zipInput.value, isValidZip);
-  zipMsg.textContent = isValidZip ? "Valid ZIP" : "Invalid ZIP";
-});
+if (zipInput && zipMsg) {
+  zipInput.addEventListener("change", function () {
+    const isValidZip: boolean = zipPattern.test(zipInput.value);
+    console.log(zipInput.value, isValidZip);
+    zipMsg.textContent = isValidZip ? "Valid ZIP" : "Invalid ZIP";
+  });
+}
 
 const studentName: string = "Ada";
-let labsCompleted: number = 10;
+let labsCompleted: number = 11;
 let isEnrolled: boolean = false;
 labsCompleted = labsCompleted + 1;
 console.log(`${studentName} has completed ${labsCompleted} labs.`);
@@ -35,11 +47,14 @@ async function showGreeting(): Promise<void> {
 
 showGreeting();
 
-const likeBtn = document.querySelector("#like-btn") as HTMLButtonElement | null;
-const likeCount = document.querySelector("#like-count") as HTMLParagraphElement;
-const likeMessage = document.querySelector("#like-message") as HTMLParagraphElement;
+const likeBtn = document.querySelector<HTMLButtonElement>("#like-btn");
+const likeCount = document.querySelector<HTMLParagraphElement>("#like-count");
+const likeMessage = document.querySelector<HTMLParagraphElement>("#like-message");
 
 function updateLikeDisplay(count: number): void {
+  if (!likeCount || !likeMessage) {
+    return;
+  }
   likeCount.textContent = `${count} likes`;
   if (count >= 10) {
     likeMessage.textContent = "Wow, thanks for all the likes!";
@@ -65,42 +80,60 @@ function createLikeCounter() {
   };
 }
 
+function formatLikes(value: number | string): string {
+  if (typeof value === "string") {
+    return `${parseInt(value, 10)} likes`;
+  }
+  return `${value} likes`;
+}
+
+console.log(formatLikes(7));
+console.log(formatLikes("7"));
+
 const counter = createLikeCounter();
 updateLikeDisplay(counter.getLikes());
 
-if (likeBtn) {
+if (likeBtn && likeCount) {
   likeBtn.addEventListener("click", function () {
     counter.increment();
   });
 } else {
-  console.warn("like-btn not found on this page");
+  console.warn("Like button or count element missing from the page");
 }
 
-const themeBtn = document.querySelector("#theme-btn") as HTMLButtonElement;
-themeBtn.addEventListener("click", function () {
-  document.body.classList.toggle("dark");
-  const isDark: boolean = document.body.classList.contains("dark");
-  localStorage.setItem("theme", isDark ? "dark" : "light");
-});
+const themeBtn = document.querySelector<HTMLButtonElement>("#theme-btn");
+if (themeBtn) {
+  themeBtn.addEventListener("click", function () {
+    document.body.classList.toggle("dark");
+    const isDark: boolean = document.body.classList.contains("dark");
+    const newTheme: Theme = isDark ? "dark" : "light";
+    localStorage.setItem("theme", newTheme);
+  });
+}
 
 const goals: string[] = ["Full stack web application development", "Modern Development and deployment practices", "API design and integration", "Git"];
-const goalsList = document.querySelector("#goals-list") as HTMLUListElement;
+const goalsList = document.querySelector<HTMLUListElement>("#goals-list");
 
-goals.forEach(function (goal: string) {
-  const item = document.createElement("li");
-  item.textContent = goal;
-  goalsList.appendChild(item);
-});
-
-const factBtn = document.querySelector("#fact-btn") as HTMLButtonElement;
-const factDisplay = document.querySelector("#fact-display") as HTMLParagraphElement;
+if (goalsList) {
+  goals.forEach(function (goal: string) {
+    const item = document.createElement("li");
+    item.textContent = goal;
+    goalsList.appendChild(item);
+  });
+}
 
 interface CatFact {
   fact: string;
   length: number;
 }
 
+const factBtn = document.querySelector<HTMLButtonElement>("#fact-btn");
+const factDisplay = document.querySelector<HTMLParagraphElement>("#fact-display");
+
 async function loadFact(): Promise<void> {
+  if (!factDisplay) {
+    return;
+  }
   factDisplay.textContent = "Loading...";
   try {
     const response = await fetch("https://catfact.ninja/fact");
@@ -116,26 +149,40 @@ async function loadFact(): Promise<void> {
   }
 }
 
-factBtn.addEventListener("click", loadFact);
+if (factBtn) {
+  factBtn.addEventListener("click", loadFact);
+}
 
-const locationBtn = document.querySelector("#location-btn") as HTMLButtonElement;
-const locationDisplay = document.querySelector("#location-display") as HTMLParagraphElement;
+interface UserLocation {
+  latitude: number;
+  longitude: number;
+  accuracy?: number;
+}
 
-locationBtn.addEventListener("click", function () {
-  if (!("geolocation" in navigator)) {
-    locationDisplay.textContent = "Geolocation isn't supported.";
-    return;
-  }
+const locationBtn = document.querySelector<HTMLButtonElement>("#location-btn");
+const locationDisplay = document.querySelector<HTMLParagraphElement>("#location-display");
 
-  navigator.geolocation.getCurrentPosition(function (position: GeolocationPosition) {
-    const lat: string = position.coords.latitude.toFixed(2);
-    const lon: string = position.coords.longitude.toFixed(2);
-    locationDisplay.textContent = `You're near ${lat}, ${lon}`;
-  }, function (error: GeolocationPositionError) {
-    locationDisplay.textContent = "Location access was denied.";
-    console.warn(error);
+if (locationBtn && locationDisplay) {
+  locationBtn.addEventListener("click", function () {
+    if (!("geolocation" in navigator)) {
+      locationDisplay.textContent = "Geolocation isn't supported.";
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(function (position: GeolocationPosition) {
+      const here: UserLocation = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracy: position.coords.accuracy,
+      };
+      locationDisplay.textContent =
+        `You're near ${here.latitude.toFixed(2)}, ${here.longitude.toFixed(2)}`;
+    }, function (error: GeolocationPositionError) {
+      locationDisplay.textContent = "Location access was denied.";
+      console.warn(error);
+    });
   });
-});
+}
 
 function saveToStorage<T>(key: string, value: T): void {
   localStorage.setItem(key, JSON.stringify(value));
