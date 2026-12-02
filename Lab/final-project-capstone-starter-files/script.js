@@ -111,7 +111,7 @@ const cart = {
    *     by id, if you need it.
    *   - Don't forget to call `this.render()`.
    */
-    decreaseItem(id) {
+  decreaseItem(id) {
     const existing = this.items.find((i) => i.id === id);
 
     if (!existing) {
@@ -135,7 +135,8 @@ const cart = {
    * without the matching id, plus a call to `this.render()`.
    */
   removeItem(id) {
-    // TODO: your code here
+    this.items = this.items.filter((i) => i.id !== id);
+    this.render();
   },
 
   /**
@@ -148,8 +149,7 @@ const cart = {
    * for "combine every item in an array into one single number."
    */
   getTotal() {
-    // TODO: replace this line
-    return 0;
+    return this.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   },
 
   /**
@@ -162,8 +162,7 @@ const cart = {
    * instead of price times quantity.
    */
   getItemCount() {
-    // TODO: replace this line
-    return 0;
+    return this.items.reduce((count, i) => count + i.quantity, 0);
   },
 
   // Provided for you — this turns your `items` array into the actual HTML
