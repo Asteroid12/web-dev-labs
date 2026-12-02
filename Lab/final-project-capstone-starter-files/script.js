@@ -74,7 +74,27 @@ const cart = {
    * of this exact find-or-push pattern, applied to a different scenario.
    */
   addItem(product) {
-    // TODO: your code here
+    // Defensive check: never add an out-of-stock product, even if the
+    // disabled button were somehow bypassed.
+    if (!product.inStock) {
+      console.warn(`${product.name} is out of stock and can't be added.`);
+      return;
+    }
+
+    const existing = this.items.find((i) => i.id === product.id);
+
+    if (existing) {
+      existing.quantity++;          // already in the cart: bump quantity
+    } else {
+      this.items.push({             // new: add one entry with quantity 1
+        id: product.id,
+        name: product.name,
+        price: effectivePrice(product),
+        quantity: 1,
+      });
+    }
+
+    this.render();
   },
 
   /**
@@ -91,10 +111,23 @@ const cart = {
    *     by id, if you need it.
    *   - Don't forget to call `this.render()`.
    */
-  decreaseItem(id) {
-    // TODO: your code here
-  },
+    decreaseItem(id) {
+    const existing = this.items.find((i) => i.id === id);
 
+    if (!existing) {
+      console.warn(`decreaseItem: item ${id} is not in the cart.`);
+      return;
+    }
+
+    existing.quantity--;
+
+    // Never leave a 0 (or negative) quantity row: remove it instead.
+    if (existing.quantity <= 0) {
+      this.items = this.items.filter((i) => i.id !== id);
+    }
+
+    this.render();
+  },
   /**
    * TODO 3: Remove a cart item completely, regardless of its quantity.
    *
