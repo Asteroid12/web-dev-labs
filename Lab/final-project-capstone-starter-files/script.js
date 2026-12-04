@@ -188,6 +188,7 @@ const checkoutMessage = document.querySelector("#checkout-message");
    FETCHING REAL PRODUCT DATA — already working, read this to understand it
    ========================================================================= */
 async function loadProducts() {
+  console.count("loadProducts (fetch) ran");
   // Step 1: tell the visitor something is happening, and clear old content.
   statusMessage.textContent = "Loading products…";
   productGrid.innerHTML = "";
@@ -282,6 +283,7 @@ function getVisibleProducts() {
    RENDERING PRODUCTS — already working, read this to understand it
    ========================================================================= */
 function renderProducts(list) {
+  console.count("renderProducts (product grid) ran");
   productGrid.innerHTML = "";
 
   if (list.length === 0) {
@@ -329,6 +331,7 @@ function renderProducts(list) {
    your cart methods above need to produce.
    ========================================================================= */
 function renderCartSummary(items, total, count) {
+  console.count("renderCartSummary (cart) ran");
   cartItemsEl.innerHTML = "";
 
   if (items.length === 0) {
