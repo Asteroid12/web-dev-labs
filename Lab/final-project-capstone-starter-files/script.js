@@ -408,9 +408,7 @@ document.querySelector("#cart-toggle").addEventListener("click", () => {
    TODO 6: Checkout form validation and confirmation
    ========================================================================= */
 checkoutForm.addEventListener("submit", (event) => {
-  // Always the first line in a form submit handler — stops the browser
-  // from doing its default "reload the page" behavior.
-  event.preventDefault();
+  event.preventDefault(); // stop the page from reloading
 
   // TODO 6a: If the cart is empty (cart.items.length === 0), set
   //          checkoutMessage.textContent to something like "Your cart is
@@ -418,11 +416,24 @@ checkoutForm.addEventListener("submit", (event) => {
   //          Tip: checkoutMessage.className = "checkout-message checkout-error";
   //          adds the red error styling already defined in styles.css.
 
+    if (cart.items.length === 0) {
+      checkoutMessage.textContent = "Your cart is empty — add something before checking out.";
+      checkoutMessage.className = "checkout-message checkout-error";
+      return;
+    }
+
   // TODO 6b: If the form isn't valid — checkoutForm.checkValidity() returns
   //          true or false — show a validation error message the same way,
   //          and return early. This catches empty required fields and a
   //          malformed email automatically, since the inputs already have
   //          type="email" and required attributes in index.html.
+ 
+  if (!checkoutForm.checkValidity()) {
+    checkoutMessage.textContent = "Please fill in your name, a valid email, and your shipping address.";
+    checkoutMessage.className = "checkout-message checkout-error";
+    return;
+  }
+  
 
   // TODO 6c: If we get this far, the order is good. Build a success
   //          message using cart.getTotal() and cart.getItemCount(),
@@ -430,9 +441,17 @@ checkoutForm.addEventListener("submit", (event) => {
   //          $Y has been placed." Set checkoutMessage.className to
   //          "checkout-message checkout-success".
 
+  const count = cart.getItemCount();
+  const total = cart.getTotal();
+  checkoutMessage.textContent = `Thanks! Your order of ${count} item(s) totaling $${total.toFixed(2)} has been placed.`;
+  checkoutMessage.className = "checkout-message checkout-success";  
+
   // TODO 6d: Empty the cart (cart.items = []), call cart.render(), and
   //          reset the form (checkoutForm.reset()) so it's ready for a
   //          fresh order next time.
+  cart.items = [];
+  cart.render();
+  checkoutForm.reset();
 });
 
 /* ---- Kick things off ----------------------------------------------------- */
